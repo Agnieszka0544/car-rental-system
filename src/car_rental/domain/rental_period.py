@@ -1,5 +1,3 @@
-"""The time a customer books a car for."""
-
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
@@ -8,7 +6,7 @@ from car_rental.domain.errors import InvalidReservationError
 
 @dataclass(frozen=True, slots=True)
 class RentalPeriod:
-    """Half-open interval [start, end) in UTC.
+    """The time a customer books a car for: a half-open interval [start, end) in UTC.
 
     Holds only what the customer booked. Operational buffers such as the
     turnaround gap are applied by the availability policy, not stored here.

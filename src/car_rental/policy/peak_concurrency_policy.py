@@ -1,5 +1,3 @@
-"""Peak-overlap availability check with a turnaround gap (architecture plan §4)."""
-
 from collections.abc import Iterable
 from datetime import datetime, timedelta
 from typing import override

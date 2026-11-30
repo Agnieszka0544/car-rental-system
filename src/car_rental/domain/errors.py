@@ -1,4 +1,4 @@
-"""Domain errors. Every error raised by the system inherits from RentalError."""
+"""All errors raised by the system inherit from RentalError, so callers can catch one base class."""
 
 
 class RentalError(Exception):

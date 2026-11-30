@@ -1,5 +1,3 @@
-"""How many cars of each type the rental company owns."""
-
 from collections.abc import Mapping
 from types import MappingProxyType
 

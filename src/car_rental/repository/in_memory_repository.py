@@ -1,5 +1,3 @@
-"""Dictionary-backed repository (no persistence)."""
-
 from typing import override
 
 from car_rental.domain.car_type import CarType
@@ -10,7 +8,8 @@ from car_rental.repository.reservation_repository import ReservationRepository
 class InMemoryReservationRepository(ReservationRepository):
     """Two indexes kept in sync: by id (for cancel) and by car type (for reserve).
 
-    Not thread-safe; the system assumes a single operator.
+    No persistence: data is lost on restart. Not thread-safe; the system assumes
+    a single operator.
     """
 
     __slots__ = ("_by_id", "_by_type")

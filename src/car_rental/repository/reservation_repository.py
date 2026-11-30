@@ -1,5 +1,3 @@
-"""Storage port for reservations."""
-
 from abc import ABC, abstractmethod
 
 from car_rental.domain.car_type import CarType
@@ -7,6 +5,8 @@ from car_rental.domain.reservation import Reservation, ReservationId
 
 
 class ReservationRepository(ABC):
+    """Storage port for reservations; the service depends only on this interface."""
+
     @abstractmethod
     def add(self, reservation: Reservation) -> None:
         """Store a new reservation. Adding an id that already exists is a programming error."""

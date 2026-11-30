@@ -1,5 +1,3 @@
-"""Reservation entity and its identifier."""
-
 import uuid
 from dataclasses import dataclass
 from typing import override
