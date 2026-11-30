@@ -1,5 +1,3 @@
-"""Application service: the entry point for reserving and cancelling."""
-
 from datetime import datetime
 
 from car_rental.clock.clock import Clock
@@ -18,7 +16,10 @@ from car_rental.repository.reservation_repository import ReservationRepository
 
 
 class RentalService:
-    """Reserves and cancels cars.
+    """Application service: the entry point for reserving and cancelling cars.
+
+    Depends only on abstractions (repository, policy, clock), injected through
+    the constructor.
 
     Not thread-safe: the system is operated by a single person who sends one
     request at a time, so check-then-insert cannot race. If that changes, wrap

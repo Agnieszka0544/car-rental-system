@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Self
 
 from car_rental.domain.errors import InvalidReservationError
 
@@ -8,8 +9,8 @@ from car_rental.domain.errors import InvalidReservationError
 class RentalPeriod:
     """The time a customer books a car for: a half-open interval [start, end) in UTC.
 
-    Holds only what the customer booked. Operational buffers such as the
-    turnaround gap are applied by the availability policy, not stored here.
+    Value object. Holds only what the customer booked; operational buffers such
+    as the turnaround gap are applied by the availability policy, not stored here.
     """
 
     start: datetime
@@ -27,7 +28,7 @@ class RentalPeriod:
         object.__setattr__(self, "end", self.end.astimezone(UTC))
 
     @classmethod
-    def of(cls, start: datetime, days: int) -> RentalPeriod:
+    def of(cls, start: datetime, days: int) -> Self:
         """Build a period of `days` whole days (24h each) starting at `start`."""
         if isinstance(days, bool) or not isinstance(days, int):
             raise InvalidReservationError(f"Number of days must be an integer, got {days!r}")

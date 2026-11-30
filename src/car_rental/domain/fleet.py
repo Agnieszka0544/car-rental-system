@@ -1,12 +1,15 @@
 from collections.abc import Mapping
 from types import MappingProxyType
+from typing import override
 
 from car_rental.domain.car_type import CarType
 from car_rental.domain.errors import InvalidConfigurationError, InvalidReservationError
 
+type Capacities = Mapping[CarType, int]
+
 
 class Fleet:
-    """Immutable capacity per car type.
+    """How many cars of each type the company owns. Immutable.
 
     A type without an entry is *not offered*; a type with count 0 is offered
     but never available.
@@ -14,7 +17,7 @@ class Fleet:
 
     __slots__ = ("_capacities",)
 
-    def __init__(self, capacities: Mapping[CarType, int]) -> None:
+    def __init__(self, capacities: Capacities) -> None:
         copied = dict(capacities)
         for car_type, count in copied.items():
             if not isinstance(car_type, CarType):
@@ -23,7 +26,7 @@ class Fleet:
                 raise InvalidConfigurationError(
                     f"Capacity of {car_type} must be a non-negative integer, got {count!r}"
                 )
-        self._capacities: Mapping[CarType, int] = MappingProxyType(copied)
+        self._capacities: Capacities = MappingProxyType(copied)
 
     def offers(self, car_type: CarType) -> bool:
         return car_type in self._capacities
@@ -36,3 +39,10 @@ class Fleet:
     @property
     def car_types(self) -> tuple[CarType, ...]:
         return tuple(self._capacities)
+
+    @override
+    def __repr__(self) -> str:
+        entries = ", ".join(
+            f"{car_type.name}: {count}" for car_type, count in self._capacities.items()
+        )
+        return f"Fleet({{{entries}}})"

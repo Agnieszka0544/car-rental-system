@@ -1,3 +1,5 @@
+from typing import override
+
 import pytest
 
 from car_rental.domain.car_type import CarType, Sedan, Suv, Van
@@ -15,6 +17,11 @@ def test_different_types_are_not_equal() -> None:
     assert Sedan() != Suv()
     assert Suv() != Van()
     assert Sedan() != Van()
+
+
+def test_is_not_equal_to_other_objects() -> None:
+    assert Sedan() != "Sedan"
+    assert Sedan() != None  # noqa: E711 - checks __eq__ handles any object
 
 
 def test_types_can_be_used_as_dictionary_keys() -> None:
@@ -36,6 +43,7 @@ def test_names() -> None:
 def test_new_type_is_added_by_subclassing() -> None:
     class Convertible(CarType):
         @property
+        @override
         def name(self) -> str:
             return "Convertible"
 

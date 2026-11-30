@@ -10,8 +10,11 @@ from car_rental.domain.rental_period import RentalPeriod
 from car_rental.factory import create_rental_service
 from car_rental.repository.in_memory_repository import InMemoryReservationRepository
 
-ALL_TYPES = [pytest.param(Sedan(), id="Sedan"), pytest.param(Suv(), id="SUV"),
-             pytest.param(Van(), id="Van")]  # fmt: skip
+ALL_TYPES = [
+    pytest.param(Sedan(), id="Sedan"),
+    pytest.param(Suv(), id="SUV"),
+    pytest.param(Van(), id="Van"),
+]
 
 
 # --- R1: reserve a car at a date and time for a number of days ---
@@ -58,7 +61,7 @@ def test_accepts_start_equal_to_now(clock: FixedClock) -> None:
 
 def test_rejects_naive_datetime(clock: FixedClock) -> None:
     with pytest.raises(InvalidReservationError):
-        make_service(clock).reserve(Suv(), datetime(2030, 1, 3, 10), days=1)
+        make_service(clock).reserve(Suv(), datetime(2030, 1, 3, 10), days=1)  # noqa: DTZ001
 
 
 # --- R2: three car types ---
@@ -122,8 +125,9 @@ def test_capacity_zero_always_rejects(clock: FixedClock) -> None:
 def test_accepts_non_overlapping_requests_beyond_the_count(clock: FixedClock) -> None:
     service = make_service(clock, fleet(suv=1))
 
-    for week in range(5):
-        service.reserve(Suv(), at(1 + 7 * week), days=3)
+    reservations = [service.reserve(Suv(), at(1 + 7 * week), days=3) for week in range(5)]
+
+    assert len(reservations) == 5
 
 
 def test_rejection_leaves_stored_reservations_unchanged(clock: FixedClock) -> None:

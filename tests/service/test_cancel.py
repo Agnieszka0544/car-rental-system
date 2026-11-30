@@ -22,7 +22,7 @@ def test_cancel_frees_capacity(clock: FixedClock) -> None:
 
     service.cancel(reservation.id)
 
-    service.reserve(Suv(), at(2), days=1)
+    assert service.reserve(Suv(), at(2), days=1).car_type == Suv()
 
 
 def test_cancel_removes_the_reservation(clock: FixedClock) -> None:
@@ -67,11 +67,14 @@ def test_started_reservation_cannot_be_cancelled(clock: FixedClock, now: datetim
 
 
 def test_reservation_can_be_cancelled_until_just_before_start(clock: FixedClock) -> None:
-    service = make_service(clock)
+    repository = InMemoryReservationRepository()
+    service = make_service(clock, repository=repository)
     reservation = service.reserve(Suv(), at(1), days=3)
-    clock.set(at(0, hour=9, minute=59))
+    clock.set(at(1, hour=9, minute=59))
 
     service.cancel(reservation.id)
+
+    assert repository.find_by_id(reservation.id) is None
 
 
 def test_cancelling_one_type_does_not_affect_others(clock: FixedClock) -> None:

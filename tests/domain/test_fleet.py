@@ -21,6 +21,11 @@ def test_rejects_invalid_counts(count: Any) -> None:
         Fleet({Sedan(): count})
 
 
+def test_rejects_keys_that_are_not_car_types() -> None:
+    with pytest.raises(InvalidConfigurationError):
+        Fleet({"Sedan": 1})  # type: ignore[dict-item]
+
+
 def test_zero_is_allowed_and_offered() -> None:
     fleet = Fleet({Van(): 0})
 
@@ -45,3 +50,7 @@ def test_changing_the_input_after_construction_has_no_effect() -> None:
 
     assert fleet.capacity_of(Sedan()) == 1
     assert not fleet.offers(Van())
+
+
+def test_repr_lists_capacities() -> None:
+    assert repr(Fleet({Sedan(): 3, Van(): 1})) == "Fleet({Sedan: 3, Van: 1})"

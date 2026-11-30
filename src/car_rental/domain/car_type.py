@@ -11,9 +11,10 @@ from typing import final, override
 class CarType(ABC):
     """Abstract car category.
 
-    Instances have value semantics: two instances of the same subclass are equal
-    and hash the same, so they can be used as dictionary keys (Fleet, repository).
-    Subclasses are stateless.
+    Value object: two instances of the same subclass are equal and hash the same,
+    so they can be used as dictionary keys (Fleet, repository). Subclasses are
+    stateless. A new type is a new subclass; type-specific behaviour (pricing,
+    cleaning time) can later be added as an overridden method.
     """
 
     __slots__ = ()
@@ -26,6 +27,8 @@ class CarType(ABC):
     @final
     @override
     def __eq__(self, other: object) -> bool:
+        if not isinstance(other, CarType):
+            return NotImplemented
         return type(self) is type(other)
 
     @final

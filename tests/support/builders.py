@@ -1,11 +1,10 @@
 """Readable test data: at(day, hour) instead of full datetimes."""
 
-from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 
 from car_rental.clock.clock import Clock
 from car_rental.domain.car_type import CarType, Sedan, Suv, Van
-from car_rental.domain.fleet import Fleet
+from car_rental.domain.fleet import Capacities, Fleet
 from car_rental.domain.rental_period import RentalPeriod
 from car_rental.domain.reservation import Reservation, ReservationId
 from car_rental.policy.peak_concurrency_policy import PeakConcurrencyPolicy
@@ -25,13 +24,13 @@ def booking(car_type: CarType, start: datetime, days: int) -> Reservation:
     return Reservation(ReservationId.new(), car_type, RentalPeriod.of(start, days))
 
 
-def fleet(sedan: int = 2, suv: int = 2, van: int = 2) -> Mapping[CarType, int]:
+def fleet(sedan: int = 2, suv: int = 2, van: int = 2) -> Capacities:
     return {Sedan(): sedan, Suv(): suv, Van(): van}
 
 
 def make_service(
     clock: Clock,
-    capacities: Mapping[CarType, int] | None = None,
+    capacities: Capacities | None = None,
     gap: timedelta = ONE_HOUR,
     repository: InMemoryReservationRepository | None = None,
 ) -> RentalService:

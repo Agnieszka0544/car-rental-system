@@ -7,12 +7,13 @@ from car_rental.domain.errors import (
     RentalError,
     ReservationNotFoundError,
 )
-from car_rental.domain.fleet import Fleet
+from car_rental.domain.fleet import Capacities, Fleet
 from car_rental.domain.rental_period import RentalPeriod
 from car_rental.domain.reservation import Reservation, ReservationId
 
 __all__ = [
     "CancellationNotAllowedError",
+    "Capacities",
     "CarType",
     "Fleet",
     "InvalidConfigurationError",

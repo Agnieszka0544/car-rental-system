@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "car-rental"
 version = "0.1.0"
 description = "Simulated car rental system (CRD technical assessment)"
+readme = "README.md"
+license = "MIT"
 requires-python = ">=3.14"
 dependencies = []
 
@@ -15,9 +17,13 @@ dev = ["pytest", "mypy", "ruff"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+car_rental = ["py.typed"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src", "tests"]
 testpaths = ["tests"]
+addopts = ["--strict-markers"]
 
 [tool.mypy]
 strict = true
@@ -28,4 +34,18 @@ line-length = 100
 target-version = "py314"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+select = [
+    "E", "W", "F",  # pycodestyle, pyflakes
+    "I",            # import order
+    "N",            # PEP 8 naming
+    "UP",           # modern Python syntax
+    "B",            # likely bugs
+    "SIM", "C4", "PIE", "RET",  # simpler code
+    "PT",           # pytest style
+    "DTZ",          # timezone-aware datetimes only
+    "PL",           # pylint
+    "RUF",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004"]  # literal numbers are the point of test data

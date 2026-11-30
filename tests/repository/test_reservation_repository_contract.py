@@ -61,7 +61,7 @@ def test_adding_the_same_id_twice_fails(repository: ReservationRepository) -> No
     reservation = booking(Suv(), at(1), 2)
     repository.add(reservation)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="already stored"):
         repository.add(reservation)
 
 

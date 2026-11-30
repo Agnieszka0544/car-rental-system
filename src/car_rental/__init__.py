@@ -3,6 +3,7 @@
 from car_rental.clock import Clock, SystemClock
 from car_rental.domain import (
     CancellationNotAllowedError,
+    Capacities,
     CarType,
     Fleet,
     InvalidConfigurationError,
@@ -27,6 +28,7 @@ __all__ = [
     "DEFAULT_TURNAROUND_GAP",
     "AvailabilityPolicy",
     "CancellationNotAllowedError",
+    "Capacities",
     "CarType",
     "Clock",
     "Fleet",

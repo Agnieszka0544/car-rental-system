@@ -31,14 +31,13 @@ def test_of_rejects_non_integer_days(days: Any) -> None:
 
 def test_rejects_naive_datetime() -> None:
     with pytest.raises(InvalidReservationError):
-        RentalPeriod.of(datetime(2030, 1, 2, 10), 1)
+        RentalPeriod.of(datetime(2030, 1, 2, 10), 1)  # noqa: DTZ001 - naive on purpose
 
 
-def test_rejects_start_not_before_end() -> None:
+@pytest.mark.parametrize(("start", "end"), [(at(2), at(2)), (at(3), at(2))])
+def test_rejects_start_not_before_end(start: datetime, end: datetime) -> None:
     with pytest.raises(InvalidReservationError):
-        RentalPeriod(at(2), at(2))
-    with pytest.raises(InvalidReservationError):
-        RentalPeriod(at(3), at(2))
+        RentalPeriod(start, end)
 
 
 def test_normalises_other_time_zones_to_utc() -> None:
@@ -83,6 +82,10 @@ def test_extended_by_moves_only_the_end() -> None:
     assert extended.start == EXISTING.start
     assert extended.end == EXISTING.end + ONE_HOUR
     assert EXISTING.end == at(10)  # original unchanged (immutable)
+
+
+def test_equal_by_value() -> None:
+    assert RentalPeriod.of(at(1), 2) == RentalPeriod(at(1), at(3))
 
 
 def test_is_immutable() -> None:
