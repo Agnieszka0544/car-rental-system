@@ -25,6 +25,16 @@ def test_cancel_frees_capacity(clock: FixedClock) -> None:
     assert service.reserve(Suv(), at(2), days=1).car_type == Suv()
 
 
+def test_cancel_frees_capacity_after_the_clock_moved(clock: FixedClock) -> None:
+    service = make_service(clock, fleet(suv=1))
+    reservation = service.reserve(Suv(), at(5), days=3)
+    clock.set(at(3))
+
+    service.cancel(reservation.id)
+
+    assert service.reserve(Suv(), at(5), days=3).car_type == Suv()
+
+
 def test_cancel_removes_the_reservation(clock: FixedClock) -> None:
     repository = InMemoryReservationRepository()
     service = make_service(clock, repository=repository)
@@ -85,6 +95,6 @@ def test_cancelling_one_type_does_not_affect_others(clock: FixedClock) -> None:
 
     service.cancel(suv.id)
 
-    assert repository.find_by_type(Sedan()) == [sedan]
+    assert repository.find_by_id(sedan.id) == sedan
     with pytest.raises(NoAvailabilityError):
         service.reserve(Sedan(), at(1), days=3)

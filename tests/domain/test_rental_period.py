@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import pytest
-from support.builders import ONE_HOUR, at
+from support.builders import at
 
 from car_rental.domain.errors import InvalidReservationError
 from car_rental.domain.rental_period import RentalPeriod
@@ -74,14 +74,6 @@ def test_contains_start_but_not_end() -> None:
     assert EXISTING.contains(at(5))
     assert EXISTING.contains(at(10) - timedelta(microseconds=1))
     assert not EXISTING.contains(at(10))
-
-
-def test_extended_by_moves_only_the_end() -> None:
-    extended = EXISTING.extended_by(ONE_HOUR)
-
-    assert extended.start == EXISTING.start
-    assert extended.end == EXISTING.end + ONE_HOUR
-    assert EXISTING.end == at(10)  # original unchanged (immutable)
 
 
 def test_equal_by_value() -> None:

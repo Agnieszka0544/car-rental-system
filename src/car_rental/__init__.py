@@ -1,5 +1,6 @@
 """Simulated car rental system."""
 
+from car_rental.availability import HORIZON_HOURS, AvailabilityCalendar
 from car_rental.clock import Clock, SystemClock
 from car_rental.domain import (
     CancellationNotAllowedError,
@@ -19,14 +20,14 @@ from car_rental.domain import (
     Van,
 )
 from car_rental.factory import DEFAULT_FLEET, DEFAULT_TURNAROUND_GAP, create_rental_service
-from car_rental.policy import AvailabilityPolicy, PeakConcurrencyPolicy
 from car_rental.repository import InMemoryReservationRepository, ReservationRepository
 from car_rental.service import RentalService
 
 __all__ = [
     "DEFAULT_FLEET",
     "DEFAULT_TURNAROUND_GAP",
-    "AvailabilityPolicy",
+    "HORIZON_HOURS",
+    "AvailabilityCalendar",
     "CancellationNotAllowedError",
     "Capacities",
     "CarType",
@@ -36,7 +37,6 @@ __all__ = [
     "InvalidConfigurationError",
     "InvalidReservationError",
     "NoAvailabilityError",
-    "PeakConcurrencyPolicy",
     "RentalError",
     "RentalPeriod",
     "RentalService",

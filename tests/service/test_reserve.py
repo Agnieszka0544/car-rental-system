@@ -130,15 +130,17 @@ def test_accepts_non_overlapping_requests_beyond_the_count(clock: FixedClock) ->
     assert len(reservations) == 5
 
 
-def test_rejection_leaves_stored_reservations_unchanged(clock: FixedClock) -> None:
+def test_rejection_leaves_stored_state_unchanged(clock: FixedClock) -> None:
     repository = InMemoryReservationRepository()
     service = make_service(clock, fleet(suv=1), repository=repository)
-    kept = service.reserve(Suv(), at(1), days=3)
+    kept = service.reserve(Suv(), at(1), days=3)  # day 1 -> day 4 (+1h gap)
 
     with pytest.raises(NoAvailabilityError):
-        service.reserve(Suv(), at(2), days=1)
+        service.reserve(Suv(), at(3), days=3)  # day 3 -> day 6
 
-    assert repository.find_by_type(Suv()) == [kept]
+    assert repository.find_by_id(kept.id) == kept
+    # Would fail if the rejected request had taken the car from day 4 11:00 onwards.
+    service.reserve(Suv(), at(5), days=1)
 
 
 def test_turnaround_gap_applies_through_the_service(clock: FixedClock) -> None:
@@ -155,5 +157,25 @@ def test_factory_uses_default_fleet_and_one_hour_gap(clock: FixedClock) -> None:
     service.reserve(Van(), at(1), days=1)
 
     with pytest.raises(NoAvailabilityError):
-        service.reserve(Van(), at(2, hour=10, minute=59), days=1)
+        service.reserve(Van(), at(2, hour=10), days=1)
     service.reserve(Van(), at(2, hour=11), days=1)
+
+
+# --- whole hours and the booking horizon ---
+
+
+def test_rejects_start_that_is_not_on_a_full_hour(clock: FixedClock) -> None:
+    with pytest.raises(InvalidReservationError, match="full hour"):
+        make_service(clock).reserve(Suv(), at(1, hour=10, minute=30), days=1)
+
+
+def test_accepts_booking_that_ends_at_the_horizon(clock: FixedClock) -> None:
+    # Now is day 0 00:00; the horizon is 366 days. Ends day 365 23:00, +1h gap = day 366 00:00.
+    reservation = make_service(clock).reserve(Suv(), at(364, hour=23), days=1)
+
+    assert reservation.period.start == at(364, hour=23)
+
+
+def test_rejects_booking_beyond_the_horizon(clock: FixedClock) -> None:
+    with pytest.raises(InvalidReservationError, match="must end by"):
+        make_service(clock).reserve(Suv(), at(365, hour=0), days=1)

@@ -10,7 +10,7 @@ class RentalPeriod:
     """The time a customer books a car for: a half-open interval [start, end) in UTC.
 
     Value object. Holds only what the customer booked; operational buffers such
-    as the turnaround gap are applied by the availability policy, not stored here.
+    as the turnaround gap are applied by the availability calendar, not stored here.
     """
 
     start: datetime
@@ -43,10 +43,6 @@ class RentalPeriod:
 
     def contains(self, instant: datetime) -> bool:
         return self.start <= instant < self.end
-
-    def extended_by(self, gap: timedelta) -> RentalPeriod:
-        """Return a period with the end moved later by `gap` (used for occupancy)."""
-        return RentalPeriod(self.start, self.end + gap)
 
 
 def _require_timezone_aware(value: datetime, field: str) -> None:

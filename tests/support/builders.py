@@ -2,12 +2,12 @@
 
 from datetime import UTC, datetime, timedelta
 
+from car_rental.availability.availability_calendar import AvailabilityCalendar
 from car_rental.clock.clock import Clock
 from car_rental.domain.car_type import CarType, Sedan, Suv, Van
 from car_rental.domain.fleet import Capacities, Fleet
 from car_rental.domain.rental_period import RentalPeriod
 from car_rental.domain.reservation import Reservation, ReservationId
-from car_rental.policy.peak_concurrency_policy import PeakConcurrencyPolicy
 from car_rental.repository.in_memory_repository import InMemoryReservationRepository
 from car_rental.service.rental_service import RentalService
 
@@ -35,8 +35,9 @@ def make_service(
     repository: InMemoryReservationRepository | None = None,
 ) -> RentalService:
     return RentalService(
-        fleet=Fleet(capacities if capacities is not None else fleet()),
         repository=repository if repository is not None else InMemoryReservationRepository(),
-        policy=PeakConcurrencyPolicy(gap),
+        calendar=AvailabilityCalendar(
+            Fleet(capacities if capacities is not None else fleet()), gap
+        ),
         clock=clock,
     )

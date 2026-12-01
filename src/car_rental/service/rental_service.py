@@ -1,65 +1,61 @@
 from datetime import datetime
 
+from car_rental.availability.availability_calendar import AvailabilityCalendar
 from car_rental.clock.clock import Clock
 from car_rental.domain.car_type import CarType
 from car_rental.domain.errors import (
     CancellationNotAllowedError,
     InvalidReservationError,
-    NoAvailabilityError,
     ReservationNotFoundError,
 )
-from car_rental.domain.fleet import Fleet
 from car_rental.domain.rental_period import RentalPeriod
 from car_rental.domain.reservation import Reservation, ReservationId
-from car_rental.policy.availability_policy import AvailabilityPolicy
 from car_rental.repository.reservation_repository import ReservationRepository
 
 
 class RentalService:
     """Application service: the entry point for reserving and cancelling cars.
 
-    Depends only on abstractions (repository, policy, clock), injected through
-    the constructor.
+    Its collaborators are injected through the constructor. The repository and
+    the clock are abstractions; the calendar is a concrete class, because there
+    is exactly one availability algorithm.
+
+    The calendar (hourly counters) and the repository (reservations by id) are
+    two pieces of state; this service keeps them in sync: a reservation is
+    stored only after the calendar accepted it, and it is released from the
+    calendar when it is cancelled.
 
     Not thread-safe: the system is operated by a single person who sends one
     request at a time, so check-then-insert cannot race. If that changes, wrap
     the bodies of `reserve` and `cancel` in one lock.
     """
 
-    __slots__ = ("_clock", "_fleet", "_policy", "_repository")
+    __slots__ = ("_calendar", "_clock", "_repository")
 
     def __init__(
         self,
-        fleet: Fleet,
         repository: ReservationRepository,
-        policy: AvailabilityPolicy,
+        calendar: AvailabilityCalendar,
         clock: Clock,
     ) -> None:
-        self._fleet = fleet
         self._repository = repository
-        self._policy = policy
+        self._calendar = calendar
         self._clock = clock
 
     def reserve(self, car_type: CarType, start: datetime, days: int) -> Reservation:
         """Reserve one car of `car_type` from `start` for `days` days.
 
-        Raises InvalidReservationError for bad input and NoAvailabilityError when
-        no car of the type is free for the whole period.
+        `start` must be on a full hour. Raises InvalidReservationError for bad
+        input (including a type that is not offered or a period beyond the
+        booking horizon) and NoAvailabilityError when no car of the type is free
+        for the whole period.
         """
-        if not self._fleet.offers(car_type):
-            raise InvalidReservationError(f"Car type {car_type} is not offered")
-
         period = RentalPeriod.of(start, days)
         now = self._clock.now()
         if period.start < now:
             raise InvalidReservationError(f"Start {period.start} is in the past (now is {now})")
 
-        existing = self._repository.find_by_type(car_type)
-        capacity = self._fleet.capacity_of(car_type)
-        if not self._policy.is_available(period, existing, capacity):
-            raise NoAvailabilityError(
-                f"No {car_type} available from {period.start} to {period.end}"
-            )
+        self._calendar.book(car_type, period, now)
 
         reservation = Reservation(ReservationId.new(), car_type, period)
         self._repository.add(reservation)
@@ -82,4 +78,5 @@ class RentalService:
                 f"and can no longer be cancelled (now is {now})"
             )
 
+        self._calendar.release(reservation.car_type, reservation.period, now)
         self._repository.remove(reservation_id)
