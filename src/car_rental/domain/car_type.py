@@ -9,13 +9,7 @@ from typing import final, override
 
 
 class CarType(ABC):
-    """Abstract car category.
-
-    Value object: two instances of the same subclass are equal and hash the same,
-    so they can be used as dictionary keys (Fleet, repository). Subclasses are
-    stateless. A new type is a new subclass; type-specific behaviour (pricing,
-    cleaning time) can later be added as an overridden method.
-    """
+    """Abstract car category; instances of the same subclass are equal (value object)."""
 
     __slots__ = ()
 

@@ -21,6 +21,19 @@ def test_rejects_invalid_counts(count: Any) -> None:
         Fleet({Sedan(): count})
 
 
+@pytest.mark.parametrize(
+    "capacities",
+    [
+        pytest.param([(Sedan(), 1)], id="list of pairs"),
+        pytest.param(None, id="None"),
+        pytest.param(3, id="int"),
+    ],
+)
+def test_rejects_capacities_that_are_not_a_mapping(capacities: Any) -> None:
+    with pytest.raises(InvalidConfigurationError, match="must be a Mapping"):
+        Fleet(capacities)
+
+
 def test_rejects_keys_that_are_not_car_types() -> None:
     with pytest.raises(InvalidConfigurationError):
         Fleet({"Sedan": 1})  # type: ignore[dict-item]

@@ -6,17 +6,7 @@ _TYPECODE: Final = "H"  # unsigned, at least 2 bytes per counter
 
 @final
 class HourlySlotCounter:
-    """One counter per hour for a rolling window of `size` consecutive hours.
-
-    Hours are absolute integers (the calendar uses hours since the Unix epoch).
-    The counters live in a fixed-size ring buffer: hour `h` is stored at index
-    `h % size`. The window is [origin, origin + size) and only moves forward;
-    when it does, the slots of the hours that have passed are reset to zero and
-    reused for future hours, so memory never grows.
-
-    This class is only the data structure. It knows nothing about datetimes,
-    car types or capacity.
-    """
+    """Hourly counters in a ring buffer: hour `h` is stored at index `h % size`."""
 
     MAX_COUNT: Final = 2 ** (8 * array(_TYPECODE).itemsize) - 1
 

@@ -20,20 +20,9 @@ _EPOCH: Final = datetime(1970, 1, 1, tzinfo=UTC)
 
 @final
 class AvailabilityCalendar:
-    """Decides and records how many cars of each type are busy in every hour.
+    """Counts busy cars of each type per hour and accepts a booking only if one is free.
 
-    A reservation occupies a car for [start, end + turnaround_gap). Occupancy is
-    counted per whole hour, in one HourlySlotCounter per car type, over a rolling
-    horizon of HORIZON_HOURS that starts at the current hour.
-
-    `book` accepts a period if the busiest hour it covers still has a free car
-    (peak + 1 <= capacity) and then increments those hours; `release` decrements
-    them again. Starts and the gap are whole hours, so the counters give the
-    exact peak concurrency: two bookings that never overlap each other can share
-    one car even if both overlap the request.
-
-    `now` is passed in rather than read from a clock, so the calendar stays a
-    deterministic data structure; the service owns the clock.
+    A reservation occupies a car for [start, end + turnaround_gap), in whole hours.
     """
 
     __slots__ = ("_capacities", "_counters", "_gap_hours")

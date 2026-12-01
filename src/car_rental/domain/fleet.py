@@ -18,13 +18,18 @@ class Fleet:
     __slots__ = ("_capacities",)
 
     def __init__(self, capacities: Capacities) -> None:
+        if not isinstance(capacities, Mapping):
+            raise InvalidConfigurationError(
+                f"Capacities must be a Mapping[CarType, int], got {type(capacities).__name__}"
+            )
         copied = dict(capacities)
         for car_type, count in copied.items():
             if not isinstance(car_type, CarType):
                 raise InvalidConfigurationError(f"Fleet key must be a CarType, got {car_type!r}")
+            # bool is a subclass of int in Python, so it must be excluded explicitly.
             if isinstance(count, bool) or not isinstance(count, int) or count < 0:
                 raise InvalidConfigurationError(
-                    f"Capacity of {car_type} must be a non-negative integer, got {count!r}"
+                    f"Capacity of {car_type} must be a non-negative int, got {count!r}"
                 )
         self._capacities: Capacities = MappingProxyType(copied)
 

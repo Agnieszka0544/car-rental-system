@@ -5,11 +5,7 @@ from car_rental.repository.reservation_repository import ReservationRepository
 
 
 class InMemoryReservationRepository(ReservationRepository):
-    """Reservations in a dict keyed by id: O(1) add, find and remove.
-
-    No persistence: data is lost on restart. Not thread-safe; the system assumes
-    a single operator.
-    """
+    """Reservations in a dict keyed by id: O(1) add, find and remove."""
 
     __slots__ = ("_by_id",)
 
