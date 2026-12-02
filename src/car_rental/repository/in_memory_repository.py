@@ -1,9 +1,10 @@
-from typing import override
+from typing import final, override
 
 from car_rental.domain.reservation import Reservation, ReservationId
 from car_rental.repository.reservation_repository import ReservationRepository
 
 
+@final
 class InMemoryReservationRepository(ReservationRepository):
     """Reservations in a dict keyed by id: O(1) add, find and remove."""
 

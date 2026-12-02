@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 from types import MappingProxyType
+from typing import Final
 
 from car_rental.availability.availability_calendar import AvailabilityCalendar
 from car_rental.clock.clock import Clock, SystemClock
@@ -14,9 +15,9 @@ from car_rental.service.rental_service import RentalService
 # Whole hours only (the calendar counts per hour). A code-level setting only: it
 # is deliberately not a parameter of reserve() or of create_rental_service(), so
 # end users cannot change it.
-DEFAULT_TURNAROUND_GAP = timedelta(hours=1)
+DEFAULT_TURNAROUND_GAP: Final = timedelta(hours=1)
 
-DEFAULT_FLEET: Capacities = MappingProxyType({Sedan(): 3, Suv(): 2, Van(): 1})
+DEFAULT_FLEET: Final[Capacities] = MappingProxyType({Sedan(): 3, Suv(): 2, Van(): 1})
 
 
 def create_rental_service(

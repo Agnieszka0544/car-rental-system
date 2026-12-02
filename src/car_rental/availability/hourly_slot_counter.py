@@ -12,21 +12,12 @@ class HourlySlotCounter:
 
     __slots__ = ("_counts", "_origin", "_size")
 
-    def __init__(self, size: int, origin: int = 0) -> None:
+    def __init__(self, size: int) -> None:
         if size < 1:
             raise ValueError(f"Size must be at least 1, got {size}")
         self._size = size
-        self._origin = origin
+        self._origin = 0
         self._counts = self._zeros(size)
-
-    @property
-    def size(self) -> int:
-        return self._size
-
-    @property
-    def origin(self) -> int:
-        """The first hour of the window."""
-        return self._origin
 
     def advance_to(self, hour: int) -> None:
         """Move the window so that it starts at `hour`, resetting the hours that passed.
@@ -78,7 +69,6 @@ class HourlySlotCounter:
             )
 
     def _segments(self, start: int, end: int) -> tuple[tuple[int, int], ...]:
-        """Index ranges covering hours [start, end): one, or two if the range wraps around."""
         first = start % self._size
         last = first + (end - start)
         if last <= self._size:

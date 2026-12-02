@@ -19,27 +19,6 @@ from car_rental.domain.rental_period import RentalPeriod
 NOW = at(0, hour=0)
 
 
-def make_calendar(capacity: int = 1, gap: timedelta = ONE_HOUR) -> AvailabilityCalendar:
-    return AvailabilityCalendar(Fleet({Suv(): capacity}), gap)
-
-
-def book(calendar: AvailabilityCalendar, start: datetime, days: int, now: datetime = NOW) -> None:
-    calendar.book(Suv(), RentalPeriod.of(start, days), now)
-
-
-def try_book(calendar: AvailabilityCalendar, period: RentalPeriod) -> bool:
-    """Book `period` if possible; False only for NoAvailabilityError."""
-    try:
-        calendar.book(Suv(), period, NOW)
-    except NoAvailabilityError:
-        return False
-    return True
-
-
-def is_bookable(calendar: AvailabilityCalendar, start: datetime, days: int) -> bool:
-    return try_book(calendar, RentalPeriod.of(start, days))
-
-
 # --- capacity ---
 
 
@@ -200,10 +179,6 @@ def test_larger_gap_is_respected() -> None:
     assert is_bookable(calendar, at(1, hour=12), 1)
 
 
-def test_turnaround_gap_is_exposed() -> None:
-    assert make_calendar(gap=timedelta(hours=3)).turnaround_gap == timedelta(hours=3)
-
-
 @pytest.mark.parametrize(
     "gap",
     [
@@ -265,15 +240,6 @@ def test_release_after_the_clock_moved_still_frees_the_car() -> None:
 # --- cross-check against a brute-force count per hour ---
 
 
-def _hours(period: RentalPeriod, gap_hours: int) -> range:
-    return range((period.start - BASE) // ONE_HOUR, (period.end - BASE) // ONE_HOUR + gap_hours)
-
-
-def _oracle(booked: list[RentalPeriod], requested: RentalPeriod, capacity: int) -> bool:
-    busy = Counter(hour for period in booked for hour in _hours(period, 1))
-    return max(busy[hour] for hour in _hours(requested, 1)) + 1 <= capacity
-
-
 @pytest.mark.parametrize("seed", range(200))
 def test_matches_brute_force_on_random_bookings_and_cancellations(seed: int) -> None:
     rng = random.Random(seed)
@@ -296,3 +262,36 @@ def test_matches_brute_force_on_random_bookings_and_cancellations(seed: int) -> 
         assert accepted is expected
         if accepted:
             booked.append(requested)
+
+
+# --- helpers ---
+
+
+def make_calendar(capacity: int = 1, gap: timedelta = ONE_HOUR) -> AvailabilityCalendar:
+    return AvailabilityCalendar(Fleet({Suv(): capacity}), gap)
+
+
+def book(calendar: AvailabilityCalendar, start: datetime, days: int, now: datetime = NOW) -> None:
+    calendar.book(Suv(), RentalPeriod.of(start, days), now)
+
+
+def try_book(calendar: AvailabilityCalendar, period: RentalPeriod) -> bool:
+    """Book `period` if possible; False only for NoAvailabilityError."""
+    try:
+        calendar.book(Suv(), period, NOW)
+    except NoAvailabilityError:
+        return False
+    return True
+
+
+def is_bookable(calendar: AvailabilityCalendar, start: datetime, days: int) -> bool:
+    return try_book(calendar, RentalPeriod.of(start, days))
+
+
+def _hours(period: RentalPeriod, gap_hours: int) -> range:
+    return range((period.start - BASE) // ONE_HOUR, (period.end - BASE) // ONE_HOUR + gap_hours)
+
+
+def _oracle(booked: list[RentalPeriod], requested: RentalPeriod, capacity: int) -> bool:
+    busy = Counter(hour for period in booked for hour in _hours(period, 1))
+    return max(busy[hour] for hour in _hours(requested, 1)) + 1 <= capacity

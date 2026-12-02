@@ -47,7 +47,8 @@ def test_decrement_undoes_increment() -> None:
 
 
 def test_range_that_wraps_past_the_end_of_the_buffer() -> None:
-    counter = HourlySlotCounter(10, origin=5)
+    counter = HourlySlotCounter(10)
+    counter.advance_to(5)
 
     counter.increment(8, 13)  # indexes 8, 9, 0, 1, 2
 
@@ -63,7 +64,6 @@ def test_advance_resets_the_hours_that_passed_and_reuses_their_slots() -> None:
 
     counter.advance_to(2)  # hours 0 and 1 have passed
 
-    assert counter.origin == 2
     assert counter.peak(2, 3) == 1
     assert counter.peak(10, 12) == 0  # hours 10 and 11 reuse the slots of hours 0 and 1
 
@@ -77,15 +77,6 @@ def test_advancing_by_more_than_the_size_resets_everything() -> None:
     assert counter.peak(25, 35) == 0
 
 
-def test_advancing_backwards_is_ignored() -> None:
-    counter = HourlySlotCounter(10)
-    counter.advance_to(5)
-
-    counter.advance_to(3)
-
-    assert counter.origin == 5
-
-
 @pytest.mark.parametrize(
     ("start", "end"),
     [
@@ -96,7 +87,8 @@ def test_advancing_backwards_is_ignored() -> None:
     ],
 )
 def test_range_outside_the_window_is_rejected(start: int, end: int) -> None:
-    counter = HourlySlotCounter(10, origin=5)  # window [5, 15)
+    counter = HourlySlotCounter(10)
+    counter.advance_to(5)  # window [5, 15)
 
     with pytest.raises(ValueError, match="inside the window"):
         counter.peak(start, end)

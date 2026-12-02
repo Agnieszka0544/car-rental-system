@@ -30,19 +30,12 @@ class RentalPeriod:
     @classmethod
     def of(cls, start: datetime, days: int) -> Self:
         """Build a period of `days` whole days (24h each) starting at `start`."""
-        if isinstance(days, bool) or not isinstance(days, int):
+        if type(days) is not int:  # bool is a subclass of int
             raise InvalidReservationError(f"Number of days must be an integer, got {days!r}")
         if days < 1:
             raise InvalidReservationError(f"Number of days must be at least 1, got {days}")
         _require_timezone_aware(start, "start")
         return cls(start, start + timedelta(days=days))
-
-    def overlaps(self, other: RentalPeriod) -> bool:
-        """True if the periods share at least one instant (touching ends do not overlap)."""
-        return self.start < other.end and other.start < self.end
-
-    def contains(self, instant: datetime) -> bool:
-        return self.start <= instant < self.end
 
 
 def _require_timezone_aware(value: datetime, field: str) -> None:

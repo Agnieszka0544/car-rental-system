@@ -1,6 +1,6 @@
 from collections.abc import Mapping
 from types import MappingProxyType
-from typing import override
+from typing import final, override
 
 from car_rental.domain.car_type import CarType
 from car_rental.domain.errors import InvalidConfigurationError, InvalidReservationError
@@ -8,6 +8,7 @@ from car_rental.domain.errors import InvalidConfigurationError, InvalidReservati
 type Capacities = Mapping[CarType, int]
 
 
+@final
 class Fleet:
     """How many cars of each type the company owns. Immutable.
 
@@ -26,8 +27,8 @@ class Fleet:
         for car_type, count in copied.items():
             if not isinstance(car_type, CarType):
                 raise InvalidConfigurationError(f"Fleet key must be a CarType, got {car_type!r}")
-            # bool is a subclass of int in Python, so it must be excluded explicitly.
-            if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+            # type() rather than isinstance(): bool is a subclass of int.
+            if type(count) is not int or count < 0:
                 raise InvalidConfigurationError(
                     f"Capacity of {car_type} must be a non-negative int, got {count!r}"
                 )

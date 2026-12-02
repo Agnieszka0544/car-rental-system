@@ -10,6 +10,8 @@ class ReservationRepository(ABC):
     computed from it; the AvailabilityCalendar keeps the hourly counters.
     """
 
+    __slots__ = ()
+
     @abstractmethod
     def add(self, reservation: Reservation) -> None:
         """Store a new reservation. Adding an id that already exists is a programming error."""

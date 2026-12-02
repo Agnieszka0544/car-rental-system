@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import final
 
 from car_rental.availability.availability_calendar import AvailabilityCalendar
 from car_rental.clock.clock import Clock
@@ -13,6 +14,7 @@ from car_rental.domain.reservation import Reservation, ReservationId
 from car_rental.repository.reservation_repository import ReservationRepository
 
 
+@final
 class RentalService:
     """Reserves and cancels cars, keeping the calendar and the repository in sync."""
 

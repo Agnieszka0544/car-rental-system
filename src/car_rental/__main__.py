@@ -5,41 +5,20 @@ changes the demo too.
 """
 
 from datetime import UTC, datetime, timedelta
+from typing import Final
 
-from car_rental import CarType, RentalError, RentalService, Reservation, Suv, create_rental_service
-from car_rental.factory import DEFAULT_FLEET, DEFAULT_TURNAROUND_GAP
+from car_rental import (
+    DEFAULT_FLEET,
+    DEFAULT_TURNAROUND_GAP,
+    CarType,
+    RentalError,
+    RentalService,
+    Reservation,
+    Suv,
+    create_rental_service,
+)
 
-DEMO_TYPE: CarType = Suv()
-
-
-def _describe(reservation: Reservation) -> str:
-    period = reservation.period
-    return (
-        f"{reservation.car_type} {period.start:%Y-%m-%d %H:%M} -> {period.end:%Y-%m-%d %H:%M} UTC"
-        f" (id …{str(reservation.id)[-8:]})"  # UUIDv7 starts with a timestamp
-    )
-
-
-def _try_reserve(
-    service: RentalService, label: str, start: datetime, days: int
-) -> Reservation | None:
-    try:
-        reservation = service.reserve(DEMO_TYPE, start, days)
-    except RentalError as error:
-        print(f"{label:<28} rejected   {type(error).__name__}: {error}")
-        return None
-    print(f"{label:<28} reserved   {_describe(reservation)}")
-    return reservation
-
-
-def _try_cancel(service: RentalService, reservation: Reservation) -> bool:
-    try:
-        service.cancel(reservation.id)
-    except RentalError as error:
-        print(f"{'Cancel':<28} failed     {type(error).__name__}: {error}")
-        return False
-    print(f"{'Cancelled':<28}            {_describe(reservation)}")
-    return True
+DEMO_TYPE: Final[CarType] = Suv()
 
 
 def main() -> None:
@@ -68,6 +47,36 @@ def main() -> None:
     print()
     for start in (returned, returned + DEFAULT_TURNAROUND_GAP):
         _try_reserve(service, f"{DEMO_TYPE} from {start:%H:%M} after return", start, 1)
+
+
+def _try_reserve(
+    service: RentalService, label: str, start: datetime, days: int
+) -> Reservation | None:
+    try:
+        reservation = service.reserve(DEMO_TYPE, start, days)
+    except RentalError as error:
+        print(f"{label:<28} rejected   {type(error).__name__}: {error}")
+        return None
+    print(f"{label:<28} reserved   {_describe(reservation)}")
+    return reservation
+
+
+def _try_cancel(service: RentalService, reservation: Reservation) -> bool:
+    try:
+        service.cancel(reservation.id)
+    except RentalError as error:
+        print(f"{'Cancel':<28} failed     {type(error).__name__}: {error}")
+        return False
+    print(f"{'Cancelled':<28}            {_describe(reservation)}")
+    return True
+
+
+def _describe(reservation: Reservation) -> str:
+    period = reservation.period
+    return (
+        f"{reservation.car_type} {period.start:%Y-%m-%d %H:%M} -> {period.end:%Y-%m-%d %H:%M} UTC"
+        f" (id …{str(reservation.id)[-8:]})"  # UUIDv7 starts with a timestamp
+    )
 
 
 if __name__ == "__main__":

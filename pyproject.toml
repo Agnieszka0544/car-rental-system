@@ -28,6 +28,16 @@ addopts = ["--strict-markers"]
 [tool.mypy]
 strict = true
 mypy_path = ["src", "tests"]
+warn_unreachable = true
+enable_error_code = [
+    "ignore-without-code",
+    "redundant-expr",
+    "truthy-bool",
+    "possibly-undefined",
+    "explicit-override",
+    "mutable-override",
+    "unused-awaitable",
+]
 
 [tool.ruff]
 line-length = 100
@@ -42,6 +52,11 @@ select = [
     "B",            # likely bugs
     "SIM", "C4", "PIE", "RET",  # simpler code
     "PT",           # pytest style
+    "ANN",          # type annotations everywhere
+    "A",            # no shadowed builtins
+    "ARG",          # no unused arguments
+    "PGH",          # specific type: ignore codes
+    "FURB", "PERF", # modern, efficient idioms
     "DTZ",          # timezone-aware datetimes only
     "PL",           # pylint
     "RUF",

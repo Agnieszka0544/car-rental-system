@@ -1,5 +1,3 @@
-from typing import Any
-
 import pytest
 
 from car_rental.domain.car_type import CarType, Sedan, Suv, Van
@@ -16,9 +14,9 @@ def test_reports_capacity_per_type() -> None:
 
 
 @pytest.mark.parametrize("count", [-1, 1.5, True, "2"])
-def test_rejects_invalid_counts(count: Any) -> None:
+def test_rejects_invalid_counts(count: object) -> None:
     with pytest.raises(InvalidConfigurationError):
-        Fleet({Sedan(): count})
+        Fleet({Sedan(): count})  # type: ignore[dict-item]
 
 
 @pytest.mark.parametrize(
@@ -29,9 +27,9 @@ def test_rejects_invalid_counts(count: Any) -> None:
         pytest.param(3, id="int"),
     ],
 )
-def test_rejects_capacities_that_are_not_a_mapping(capacities: Any) -> None:
+def test_rejects_capacities_that_are_not_a_mapping(capacities: object) -> None:
     with pytest.raises(InvalidConfigurationError, match="must be a Mapping"):
-        Fleet(capacities)
+        Fleet(capacities)  # type: ignore[arg-type]
 
 
 def test_rejects_keys_that_are_not_car_types() -> None:

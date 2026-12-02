@@ -43,10 +43,6 @@ class AvailabilityCalendar:
         self._counters = {car_type: HourlySlotCounter(HORIZON_HOURS) for car_type in capacities}
         self._gap_hours = turnaround_gap // ONE_HOUR
 
-    @property
-    def turnaround_gap(self) -> timedelta:
-        return self._gap_hours * ONE_HOUR
-
     def book(self, car_type: CarType, period: RentalPeriod, now: datetime) -> None:
         """Occupy one car of `car_type` for `period` plus the turnaround gap.
 
@@ -98,7 +94,6 @@ class AvailabilityCalendar:
 
 
 def _hour_of(instant: datetime) -> int:
-    """Whole hours since the Unix epoch, rounded down."""
     return (instant - _EPOCH) // ONE_HOUR
 
 
