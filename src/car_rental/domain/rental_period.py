@@ -7,11 +7,7 @@ from car_rental.domain.errors import InvalidReservationError
 
 @dataclass(frozen=True, slots=True)
 class RentalPeriod:
-    """The time a customer books a car for: a half-open interval [start, end) in UTC.
-
-    Value object. Holds only what the customer booked; operational buffers such
-    as the turnaround gap are applied by the availability calendar, not stored here.
-    """
+    """The time a customer books a car for: a half-open interval [start, end) in UTC."""
 
     start: datetime
     end: datetime
@@ -23,14 +19,14 @@ class RentalPeriod:
             raise InvalidReservationError(
                 f"Period start {self.start} must be before its end {self.end}"
             )
-        # Normalise to UTC: one time zone everywhere, no DST in arithmetic.
+
         object.__setattr__(self, "start", self.start.astimezone(UTC))
         object.__setattr__(self, "end", self.end.astimezone(UTC))
 
     @classmethod
     def of(cls, start: datetime, days: int) -> Self:
         """Build a period of `days` whole days (24h each) starting at `start`."""
-        if type(days) is not int:  # bool is a subclass of int
+        if type(days) is not int:
             raise InvalidReservationError(f"Number of days must be an integer, got {days!r}")
         if days < 1:
             raise InvalidReservationError(f"Number of days must be at least 1, got {days}")

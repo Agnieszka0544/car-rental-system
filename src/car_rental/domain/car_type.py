@@ -1,22 +1,18 @@
-"""Car types modelled as a class hierarchy.
-
-A CarType is a *category* of car, not a physical car: the system keeps a shared
-pool per type and never assigns a specific vehicle.
-"""
+"""Car types: categories of car, not physical vehicles."""
 
 from abc import ABC, abstractmethod
 from typing import final, override
 
 
 class CarType(ABC):
-    """Abstract car category; instances of the same subclass are equal (value object)."""
+    """Car category; instances of the same subclass are equal."""
 
     __slots__ = ()
 
     @property
     @abstractmethod
     def name(self) -> str:
-        """Human-readable name used in messages."""
+        """Display name."""
 
     @final
     @override

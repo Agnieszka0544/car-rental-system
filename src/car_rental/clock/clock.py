@@ -4,7 +4,7 @@ from typing import final, override
 
 
 class Clock(ABC):
-    """Source of the current time, injected so tests can control it."""
+    """Source of the current time."""
 
     __slots__ = ()
 

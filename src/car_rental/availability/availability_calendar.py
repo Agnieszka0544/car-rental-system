@@ -11,7 +11,7 @@ from car_rental.domain.errors import (
 from car_rental.domain.fleet import Fleet
 from car_rental.domain.rental_period import RentalPeriod
 
-# 366 days of hours: the rolling horizon always covers a full year, leap year included.
+# 366 days of hours
 HORIZON_HOURS: Final = 366 * 24
 
 ONE_HOUR: Final = timedelta(hours=1)
@@ -32,7 +32,7 @@ class AvailabilityCalendar:
             raise InvalidConfigurationError(
                 f"Turnaround gap must be a non-negative whole number of hours, got {turnaround_gap}"
             )
-        capacities = {car_type: fleet.capacity_of(car_type) for car_type in fleet.car_types}
+        capacities = {car_type: fleet.capacity_of(car_type) for car_type in fleet.offered_car_types}
         for car_type, capacity in capacities.items():
             if capacity > HourlySlotCounter.MAX_COUNT:
                 raise InvalidConfigurationError(
@@ -46,10 +46,7 @@ class AvailabilityCalendar:
     def book(self, car_type: CarType, period: RentalPeriod, now: datetime) -> None:
         """Occupy one car of `car_type` for `period` plus the turnaround gap.
 
-        Raises InvalidReservationError if the type is not offered, the start is
-        not on a full hour or before the current hour, or the occupancy ends
-        after the horizon; NoAvailabilityError if a car is not free for every
-        hour of it. Nothing changes when an error is raised.
+        Raises InvalidReservationError or NoAvailabilityError.
         """
         counter = self._counter_for(car_type)
         now_hour = _hour_of(now)

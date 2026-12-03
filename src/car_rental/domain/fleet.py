@@ -10,10 +10,9 @@ type Capacities = Mapping[CarType, int]
 
 @final
 class Fleet:
-    """How many cars of each type the company owns. Immutable.
+    """Immutable car count per type.
 
-    A type without an entry is *not offered*; a type with count 0 is offered
-    but never available.
+    Missing type: not offered. Count 0: offered, never available.
     """
 
     __slots__ = ("_capacities",)
@@ -27,7 +26,6 @@ class Fleet:
         for car_type, count in copied.items():
             if not isinstance(car_type, CarType):
                 raise InvalidConfigurationError(f"Fleet key must be a CarType, got {car_type!r}")
-            # type() rather than isinstance(): bool is a subclass of int.
             if type(count) is not int or count < 0:
                 raise InvalidConfigurationError(
                     f"Capacity of {car_type} must be a non-negative int, got {count!r}"
@@ -43,7 +41,7 @@ class Fleet:
         return self._capacities[car_type]
 
     @property
-    def car_types(self) -> tuple[CarType, ...]:
+    def offered_car_types(self) -> tuple[CarType, ...]:
         return tuple(self._capacities)
 
     @override

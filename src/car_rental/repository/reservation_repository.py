@@ -4,11 +4,7 @@ from car_rental.domain.reservation import Reservation, ReservationId
 
 
 class ReservationRepository(ABC):
-    """Storage port for reservations; the service depends only on this interface.
-
-    It stores reservations by id so they can be cancelled. Availability is not
-    computed from it; the AvailabilityCalendar keeps the hourly counters.
-    """
+    """Storage port for reservations; the service depends only on this interface."""
 
     __slots__ = ()
 

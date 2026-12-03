@@ -6,7 +6,7 @@ from car_rental.repository.reservation_repository import ReservationRepository
 
 @final
 class InMemoryReservationRepository(ReservationRepository):
-    """Reservations in a dict keyed by id: O(1) add, find and remove."""
+    """Reservations in a dict keyed by id."""
 
     __slots__ = ("_by_id",)
 

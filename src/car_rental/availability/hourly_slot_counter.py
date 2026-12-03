@@ -20,10 +20,8 @@ class HourlySlotCounter:
         self._counts = self._zeros(size)
 
     def advance_to(self, hour: int) -> None:
-        """Move the window so that it starts at `hour`, resetting the hours that passed.
-
-        Moving backwards is ignored: hours that have been reset cannot come back.
-        """
+        """Move the window so that it starts at `hour`, resetting the hours that passed."""
+        
         passed = hour - self._origin
         if passed <= 0:
             return
