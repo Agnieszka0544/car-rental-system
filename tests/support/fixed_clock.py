@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import override
 
 from car_rental.clock.clock import Clock
@@ -18,6 +18,3 @@ class FixedClock(Clock):
 
     def set(self, instant: datetime) -> None:
         self._instant = instant
-
-    def advance(self, delta: timedelta) -> None:
-        self._instant += delta

@@ -14,7 +14,7 @@ from car_rental.domain.rental_period import RentalPeriod
 # 366 days of hours
 HORIZON_HOURS: Final = 366 * 24
 
-ONE_HOUR: Final = timedelta(hours=1)
+_ONE_HOUR: Final = timedelta(hours=1)
 _EPOCH: Final = datetime(1970, 1, 1, tzinfo=UTC)
 
 
@@ -28,7 +28,7 @@ class AvailabilityCalendar:
     __slots__ = ("_capacities", "_counters", "_gap_hours")
 
     def __init__(self, fleet: Fleet, turnaround_gap: timedelta) -> None:
-        if turnaround_gap < timedelta(0) or turnaround_gap % ONE_HOUR:
+        if turnaround_gap < timedelta(0) or turnaround_gap % _ONE_HOUR:
             raise InvalidConfigurationError(
                 f"Turnaround gap must be a non-negative whole number of hours, got {turnaround_gap}"
             )
@@ -41,7 +41,7 @@ class AvailabilityCalendar:
                 )
         self._capacities = capacities
         self._counters = {car_type: HourlySlotCounter(HORIZON_HOURS) for car_type in capacities}
-        self._gap_hours = turnaround_gap // ONE_HOUR
+        self._gap_hours = turnaround_gap // _ONE_HOUR
 
     def book(self, car_type: CarType, period: RentalPeriod, now: datetime) -> None:
         """Occupy one car of `car_type` for `period` plus the turnaround gap.
@@ -84,15 +84,15 @@ class AvailabilityCalendar:
         return counter
 
     def _occupied_hours(self, period: RentalPeriod) -> tuple[int, int]:
-        if (period.start - _EPOCH) % ONE_HOUR:
+        if (period.start - _EPOCH) % _ONE_HOUR:
             raise InvalidReservationError(f"Start {period.start} must be on a full hour")
         # end = start + whole days, so it is on a full hour too.
         return _hour_of(period.start), _hour_of(period.end) + self._gap_hours
 
 
 def _hour_of(instant: datetime) -> int:
-    return (instant - _EPOCH) // ONE_HOUR
+    return (instant - _EPOCH) // _ONE_HOUR
 
 
 def _instant_of(hour: int) -> datetime:
-    return _EPOCH + hour * ONE_HOUR
+    return _EPOCH + hour * _ONE_HOUR

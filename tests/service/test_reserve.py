@@ -17,7 +17,7 @@ ALL_TYPES = [
 ]
 
 
-# --- R1: reserve a car at a date and time for a number of days ---
+# --- reserve a car at a date and time for a number of days ---
 
 
 def test_returns_reservation_for_requested_type_and_period(clock: FixedClock) -> None:
@@ -64,7 +64,7 @@ def test_rejects_naive_datetime(clock: FixedClock) -> None:
         make_service(clock).reserve(Suv(), datetime(2030, 1, 3, 10), days=1)  # noqa: DTZ001
 
 
-# --- R2: three car types ---
+# --- three car types ---
 
 
 @pytest.mark.parametrize("car_type", ALL_TYPES)
@@ -87,14 +87,6 @@ def test_full_type_does_not_block_other_types(clock: FixedClock, car_type: CarTy
         service.reserve(car_type, at(1), days=3)
 
 
-def test_new_instance_of_a_type_counts_against_the_same_pool(clock: FixedClock) -> None:
-    service = make_service(clock, fleet(suv=1))
-    service.reserve(Suv(), at(1), days=2)
-
-    with pytest.raises(NoAvailabilityError):
-        service.reserve(Suv(), at(1), days=2)
-
-
 def test_rejects_type_that_is_not_offered(clock: FixedClock) -> None:
     service = make_service(clock, {Sedan(): 1, Suv(): 1})
 
@@ -102,7 +94,7 @@ def test_rejects_type_that_is_not_offered(clock: FixedClock) -> None:
         service.reserve(Van(), at(1), days=1)
 
 
-# --- R3: limited number of cars per type ---
+# --- limited number of cars per type ---
 
 
 @pytest.mark.parametrize("capacity", [1, 2, 3])
@@ -125,9 +117,8 @@ def test_capacity_zero_always_rejects(clock: FixedClock) -> None:
 def test_accepts_non_overlapping_requests_beyond_the_count(clock: FixedClock) -> None:
     service = make_service(clock, fleet(suv=1))
 
-    reservations = [service.reserve(Suv(), at(1 + 7 * week), days=3) for week in range(5)]
-
-    assert len(reservations) == 5
+    for week in range(5):
+        service.reserve(Suv(), at(1 + 7 * week), days=3)
 
 
 def test_rejection_leaves_stored_state_unchanged(clock: FixedClock) -> None:
@@ -136,7 +127,7 @@ def test_rejection_leaves_stored_state_unchanged(clock: FixedClock) -> None:
     kept = service.reserve(Suv(), at(1), days=3)  # day 1 -> day 4 (+1h gap)
 
     with pytest.raises(NoAvailabilityError):
-        service.reserve(Suv(), at(3), days=3)  # day 3 -> day 6
+        service.reserve(Suv(), at(3), days=3)
 
     assert repository.find_by_id(kept.id) == kept
     # Would fail if the rejected request had taken the car from day 4 11:00 onwards.
@@ -159,9 +150,6 @@ def test_factory_uses_default_fleet_and_one_hour_gap(clock: FixedClock) -> None:
     with pytest.raises(NoAvailabilityError):
         service.reserve(Van(), at(2, hour=10), days=1)
     service.reserve(Van(), at(2, hour=11), days=1)
-
-
-# --- whole hours and the booking horizon ---
 
 
 def test_rejects_start_that_is_not_on_a_full_hour(clock: FixedClock) -> None:

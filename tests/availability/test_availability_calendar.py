@@ -19,9 +19,6 @@ from car_rental.domain.rental_period import RentalPeriod
 NOW = at(0, hour=0)
 
 
-# --- capacity ---
-
-
 def test_accepts_when_nothing_is_booked() -> None:
     assert is_bookable(make_calendar(), at(1), 3)
 
@@ -81,8 +78,8 @@ def test_accepts_case_that_naive_overlap_count_rejects() -> None:
 
 def test_rejects_when_peak_really_reaches_capacity() -> None:
     calendar = make_calendar(capacity=2)
-    book(calendar, at(1), 2)  # day 1 -> day 3
-    book(calendar, at(5), 2)  # day 5 -> day 7
+    book(calendar, at(1), 2)
+    book(calendar, at(5), 2)
     book(calendar, at(2, hour=12), 2)  # day 2 12:00 -> day 4 12:00, overlaps the first
 
     assert not is_bookable(calendar, at(2), 4)
@@ -91,7 +88,7 @@ def test_rejects_when_peak_really_reaches_capacity() -> None:
 def test_rejected_request_leaves_the_counters_unchanged() -> None:
     calendar = make_calendar()
     book(calendar, at(1), 3)  # day 1 -> day 4 11:00
-    assert not is_bookable(calendar, at(3), 3)  # day 3 -> day 6 11:00
+    assert not is_bookable(calendar, at(3), 3)
 
     # Would fail if the rejected request had incremented day 4 11:00 onwards.
     assert is_bookable(calendar, at(5), 1)
@@ -117,9 +114,6 @@ def test_start_before_the_current_hour_is_rejected() -> None:
         book(make_calendar(), at(1), 1, now=at(2))
 
 
-# --- whole hours ---
-
-
 @pytest.mark.parametrize(
     "start",
     [
@@ -131,9 +125,6 @@ def test_start_before_the_current_hour_is_rejected() -> None:
 def test_start_must_be_on_a_full_hour(start: datetime) -> None:
     with pytest.raises(InvalidReservationError, match="full hour"):
         book(make_calendar(), start, 1)
-
-
-# --- turnaround gap: one car, rented until day 1 10:00, gap 1h -> free from 11:00 ---
 
 
 @pytest.mark.parametrize(
@@ -197,9 +188,6 @@ def test_capacity_above_the_counter_limit_is_invalid_configuration() -> None:
         make_calendar(capacity=HourlySlotCounter.MAX_COUNT + 1)
 
 
-# --- rolling horizon ---
-
-
 def test_horizon_covers_a_leap_year() -> None:
     assert HORIZON_HOURS == 366 * 24 == 8784
 
@@ -237,9 +225,6 @@ def test_release_after_the_clock_moved_still_frees_the_car() -> None:
     book(calendar, at(5), 3, now=at(3))
 
 
-# --- cross-check against a brute-force count per hour ---
-
-
 @pytest.mark.parametrize("seed", range(200))
 def test_matches_brute_force_on_random_bookings_and_cancellations(seed: int) -> None:
     rng = random.Random(seed)
@@ -262,9 +247,6 @@ def test_matches_brute_force_on_random_bookings_and_cancellations(seed: int) -> 
         assert accepted is expected
         if accepted:
             booked.append(requested)
-
-
-# --- helpers ---
 
 
 def make_calendar(capacity: int = 1, gap: timedelta = ONE_HOUR) -> AvailabilityCalendar:

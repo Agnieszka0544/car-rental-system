@@ -62,7 +62,7 @@ def test_advance_resets_the_hours_that_passed_and_reuses_their_slots() -> None:
     counter = HourlySlotCounter(10)
     counter.increment(0, 3)
 
-    counter.advance_to(2)  # hours 0 and 1 have passed
+    counter.advance_to(2)
 
     assert counter.peak(2, 3) == 1
     assert counter.peak(10, 12) == 0  # hours 10 and 11 reuse the slots of hours 0 and 1
@@ -94,6 +94,8 @@ def test_range_outside_the_window_is_rejected(start: int, end: int) -> None:
         counter.peak(start, end)
     with pytest.raises(ValueError, match="inside the window"):
         counter.increment(start, end)
+    with pytest.raises(ValueError, match="inside the window"):
+        counter.decrement(start, end)
 
 
 def test_decrement_below_zero_fails_and_changes_nothing() -> None:
@@ -104,3 +106,14 @@ def test_decrement_below_zero_fails_and_changes_nothing() -> None:
         counter.decrement(0, 3)
 
     assert counter.peak(0, 2) == 1
+
+
+def test_decrement_below_zero_in_the_wrapped_part_fails_and_changes_nothing() -> None:
+    counter = HourlySlotCounter(10)
+    counter.advance_to(5)
+    counter.increment(8, 12)  # indexes 8, 9, 0, 1
+
+    with pytest.raises(RuntimeError, match="below zero"):
+        counter.decrement(8, 13)  # index 2 (hour 12) is 0
+
+    assert counter.peak(8, 12) == 1

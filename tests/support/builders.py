@@ -1,5 +1,3 @@
-"""Readable test data: at(day, hour) instead of full datetimes."""
-
 from datetime import UTC, datetime, timedelta
 
 from car_rental.availability.availability_calendar import AvailabilityCalendar
@@ -18,13 +16,12 @@ ONE_HOUR = timedelta(hours=1)
 def make_service(
     clock: Clock,
     capacities: Capacities | None = None,
-    gap: timedelta = ONE_HOUR,
     repository: InMemoryReservationRepository | None = None,
 ) -> RentalService:
     return RentalService(
         repository=repository if repository is not None else InMemoryReservationRepository(),
         calendar=AvailabilityCalendar(
-            Fleet(capacities if capacities is not None else fleet()), gap
+            Fleet(capacities if capacities is not None else fleet()), ONE_HOUR
         ),
         clock=clock,
     )
